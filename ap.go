@@ -1,0 +1,82 @@
+package main
+
+import (
+    "flag"
+    "fmt" 
+    "os"
+    "log"
+    "net/http"
+    "github.com/gorilla/websocket"
+    "errors"
+    "strconv"
+)
+
+var addr = flag.String("addr", "localhost:8080", "http service address")
+
+var upgrader = websocket.Upgrader{
+    CheckOrigin: func(r *http.Request) bool {
+        origin := r.Header.Get("Origin")
+        fmt.Println(origin)
+        return origin == "http://127.0.0.1:8000" || origin == "http://localhost:5173"
+    },
+} 
+
+func echo(w http.ResponseWriter, r *http.Request) {
+	c, err := upgrader.Upgrade(w, r, nil)
+	if err != nil {
+	errors.New("something went wrong")
+		log.Print("upgrade:", err)
+		return
+	}
+	defer c.Close()
+	for {
+		mt, message, err := c.ReadMessage()
+		// if err != nil {
+		// 	log.Println("read:", err)
+		// 	break
+		// }
+		// log.Printf("recv: %s", message)
+		args := os.Args[1:]
+		
+		var str = args
+        var x = []byte{}
+
+        for i:=0; i<len(str); i++{
+            b := []byte(str[i])
+            for j:=0; j<len(b); j++{
+                x = append(x,b[j])
+            }
+        }
+        
+
+        v, err := strconv.ParseInt(args[0], 10, 64)
+		log.Println("write:", v)
+		log.Println("write:", err)
+
+		if err != nil {
+		
+		    log.Fatal(args)
+		}
+		
+		err = c.WriteMessage(mt, append(x[:], message[:]...))
+		log.Fatal(args)
+		
+		
+		if err != nil {
+			log.Println("write:", err)
+			break
+		}
+		
+		
+	}
+}
+
+func main() {
+    
+	http.HandleFunc("/echo", echo)
+    // fmt.Println("howdie, world")
+    // errors.New("something went wrong")
+    // fmt.Errorf("do work: %w", "err")
+    
+    log.Fatal(http.ListenAndServe(*addr, nil))
+}
