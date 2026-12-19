@@ -25,6 +25,7 @@ automated teller bus (atb) is a streamable way to distribute cash from a folder 
 - [ ] create a way to store history of microdata from peer to peer on transfer, and a way to settle from atb faucet
 - [ ] rewindowed gft stream from faucet so that the time can be updated and does not breach a threshold of micropayments
 - [ ] use threshold signatures to hold data for a file from partial amounts amongst 2 or so of 3 herd
+- [x] dockerized running the code with docker-compose in various services and Dockerfile creations
 
 ## how to run
 1. generate data in wallet file: `$ npx tsx cli.js 1 10`

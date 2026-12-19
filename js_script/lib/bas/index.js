@@ -71,8 +71,10 @@ class Bas {
 
 Bas = Object.assign(Bas.prototype, lib);
 
-module.exports = {
+
+export {
     encrypt,
     decrypt,
     Bas
 }
+

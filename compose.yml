@@ -1,0 +1,8 @@
+services:
+  web:
+    build:
+        context: ../atb
+        dockerfile: ./js_script/Dockerfile
+    network_mode: 'host'
+    expose:
+      - "8080"

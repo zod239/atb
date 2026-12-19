@@ -1,6 +1,7 @@
 {
   "name": "atb",
   "version": "0.0.1",
+  "type": "module",
   "description": "an automated teller bus code for usbs that allow there to be streamable files as cash. rather than bit flips, finance is a data flow problem. connectivity.",
   "keywords": [
     "cash",
@@ -16,12 +17,14 @@
   },
   "license": "ISC",
   "author": "~zod",
-  "type": "commonjs",
   "main": "index.js",
   "scripts": {
     "test": "node test.js",
     "start": "npx tsx index.js",
     "faucet": "npx tsx cli.js 10 10",
     "mathy": "npx tsx mathy_files.js"
+  },
+  "dependencies": {
+    "tsx": "^4.23.16"
   }
 }

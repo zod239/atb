@@ -2,7 +2,7 @@ package main
 
 import (
     "flag"
-    "fmt" 
+
     "os"
     "log"
     "net/http"
@@ -11,13 +11,13 @@ import (
     "strconv"
 )
 
-var addr = flag.String("addr", "localhost:8080", "http service address")
+var addr = flag.String("addr", "127.0.0.1:8080", "http service address")
 
 var upgrader = websocket.Upgrader{
     CheckOrigin: func(r *http.Request) bool {
         origin := r.Header.Get("Origin")
-        fmt.Println(origin)
-        return origin == "http://127.0.0.1:8000" || origin == "http://localhost:5173"
+        //log.Fatal("Z")
+        return origin == "http://127.0.0.1:8000" || origin == "http://localhost:5173" || len(origin) == 0 || origin == "https://atb-ex-shop.vercel.app"
     },
 } 
 
@@ -74,6 +74,16 @@ func echo(w http.ResponseWriter, r *http.Request) {
 func main() {
     
 	http.HandleFunc("/echo", echo)
+	
+	hub := newHub()
+	go hub.run()
+	log.Println(os.Args[1:][0])
+
+	// http.HandleFunc("/", serveHome)
+	http.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
+		serveWs(hub, w, r)
+	})
+	
     // fmt.Println("howdie, world")
     // errors.New("something went wrong")
     // fmt.Errorf("do work: %w", "err")
