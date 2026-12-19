@@ -75,18 +75,33 @@ func main() {
     
 	http.HandleFunc("/echo", echo)
 	
-	hub := newHub()
-	go hub.run()
-	log.Println(os.Args[1:][0])
-
-	// http.HandleFunc("/", serveHome)
-	http.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
-		serveWs(hub, w, r)
-	})
-	
-    // fmt.Println("howdie, world")
-    // errors.New("something went wrong")
-    // fmt.Errorf("do work: %w", "err")
+	// log.Println(os.Args[1:][0])
+	// log.Fatal(os.Args[1:][1])
+	// log.Fatal(os.Args[1:][0])
     
-    log.Fatal(http.ListenAndServe(*addr, nil))
+    if  len(os.Args[1:]) == 2 && os.Args[1:][1] == "ig" {
+        hub := newHub()
+
+    go hub.run()
+    	// http.HandleFunc("/", serveHome)
+    	http.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
+    		serveWs(hub, w, r)
+    	})
+	
+        // fmt.Println("howdie, world")
+        // errors.New("something went wrong")
+        // fmt.Errorf("do work: %w", "err")
+    
+        log.Fatal(http.ListenAndServe(*addr, nil))
+    } else if len(os.Args[1:]) == 2 && os.Args[1:][1] == "stop" {
+        hub := newHub()
+
+    go hub.run()
+        http.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
+    		serveWsStopping(hub, w, r)
+    	})
+    	log.Fatal(http.ListenAndServe(*addr, nil))
+    } else {
+        log.Fatal("50,10000")
+    }
 }
