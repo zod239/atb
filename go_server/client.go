@@ -8,8 +8,9 @@ import (
 	"bytes"
 	"log"
 	"net/http"
+	"net"
 	"time"
-
+    // "encoding/json"
 	"github.com/gorilla/websocket"
 )
 
@@ -46,6 +47,10 @@ type Client struct {
 
 	// Buffered channel of outbound messages.
 	send chan []byte
+	
+	ID string
+	
+	name string
 }
 
 // readPump pumps messages from the websocket connection to the hub.
@@ -72,7 +77,7 @@ func (c *Client) readPump() {
 		message = bytes.TrimSpace(bytes.Replace(message, newline, space, -1))
 		c.hub.broadcast <- message
 		time.Sleep(1 * time.Second)
-        log.Fatal("Z")
+        // log.Fatal("Z")
 	}
 }
 
@@ -101,6 +106,47 @@ func (c *Client) writePump() {
 			if err != nil {
 				return
 			}
+			
+			w.Write(message)
+			
+			// data := message
+
+	  //       var person struct {
+		 //        To      string   `json:"to"`
+		 //        Amount  int     `json:"amount"`
+	  //       }
+
+	  //       if err := json.Unmarshal(data, &person); err != nil {
+		 //        log.Fatal(err)
+	  //       }
+
+	  //       log.Fatal("%s is %d\n", person.To, person.Amount)
+	        
+			// if 0 == bytes.Compare(message, []byte("register")){
+			//     // log.Fatal("gunna register")
+   //              c.name = "~ten"
+   //              log.Fatal(c.name)
+			// }
+			
+       //      if message == []byte("register") {
+                
+       //      }
+                    
+
+            // if 0 == bytes.Compare(message, []byte("stream")) {
+                conn, err := net.Dial("tcp", "127.0.0.1:8081/echo")
+                if err != nil {
+                    log.Fatal(err)
+                }
+                defer conn.Close()
+
+                _, err = conn.Write([]byte("hello"))
+                if err != nil {
+                    log.Fatal(err)
+                }
+            // }
+			
+			log.Fatal(message)
 			
 			w.Write(append(message, []byte("partitime")...))
             
@@ -133,8 +179,9 @@ func serveWs(hub *Hub, w http.ResponseWriter, r *http.Request) {
 		log.Println(err)
 		return
 	}
-	client := &Client{hub: hub, conn: conn, send: make(chan []byte, 256)}
+	client := &Client{hub: hub, name: "", conn: conn, send: make(chan []byte, 256)}
 	client.hub.register <- client
+	
 
 	// Allow collection of memory referenced by the caller by doing all work in
 	// new goroutines.
@@ -149,13 +196,10 @@ func serveWsStopping(hub *Hub, w http.ResponseWriter, r *http.Request) {
 		log.Println(err)
 		return
 	}
-	client := &Client{hub: hub, conn: conn, send: make(chan []byte, 256)}
+	client := &Client{hub: hub, conn: conn, name: "", send: make(chan []byte, 256)}
 	client.hub.register <- client
     go client.writePump()
 	go client.readPump()
-    // for {
-    	client.hub.broadcast <- []byte("closintime")
-
-        // time.Sleep(1 * time.Second)
-    // }
+    client.hub.broadcast <- []byte("closintime")
+    // log.Fatal("stopping")
 }

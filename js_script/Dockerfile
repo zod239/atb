@@ -5,10 +5,11 @@ RUN apk add iptables
 ENV PATH="/usr/local/go/bin:${PATH}"
 
 WORKDIR /app
-COPY js_script/package*.json ./
+COPY /package*.json ./
  RUN npm install
-COPY go_server/ /app/
-Add js_script /app
-ADD js_script/lib /app/lib
+COPY ./go_server/ /app/
+Add . /app
+ADD ./lib /app/lib
 EXPOSE 8080
+EXPOSE 8081
 CMD ["node", "index.js"]

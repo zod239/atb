@@ -15,7 +15,7 @@ const f = false;
     const f1 = env.PASS
     const f2 = env.PASS2;
 
-    // console.log(__dirname)
+    console.log('port',process.env.PORT_RUNNING)
     fs.readFile(__dirname + '/wallet/1/data.js', async (e,gft) => {
         const result = await eval(gft.toString()+`;
         const wait = (ms) => new Promise((res) => setTimeout(res, ms))
@@ -29,7 +29,7 @@ const f = false;
                 let promise3;
                 let ignition = 0
                 
-                promise3 = (v) => new Promise((res) => mod.exec('go run *.go ' + v + ' "stop"',
+                promise3 = (v) => new Promise((res) => mod.exec('go run *.go ' + '${process.env.PORT_RUNNING} ' + v + ' "stop"',
                     function (error, stdout, stderr) {
                         console.log(stdout)
                         console.log(stderr)
@@ -40,7 +40,7 @@ const f = false;
                 for(let m of s){
                     ignition++
                     
-                    promise1 = (v) => new Promise((res) => mod.exec('go run *.go ' + v + ' "ig"',
+                    promise1 = (v) => new Promise((res) => mod.exec('go run *.go ' + ' ${process.env.PORT_RUNNING} ' + v + ' "ig"',
                         function (error, stdout, stderr) {
                             console.log('stdout: ' + stdout);
                             console.log('stderr: ' + stderr);
@@ -54,7 +54,7 @@ const f = false;
                         })
                     );
                     
-                    promise2 = (v) => new Promise((res) => mod.exec('go run *.go ' + v,
+                    promise2 = (v) => new Promise((res) => mod.exec('go run *.go ' + ' ${process.env.PORT_RUNNING} ' + v,
                         function (error, stdout, stderr) {
                             console.log('stdout: ' + stdout);
                             console.log('stderr: ' + stderr);
