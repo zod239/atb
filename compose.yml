@@ -4,5 +4,11 @@ services:
         context: ../atb
         dockerfile: ./js_script/Dockerfile
     network_mode: 'host'
+    environment:
+        - PORT_RUNNING=$PORT_RUNNING
+    ports:
+      - 8080:8081 # doesn't work
     expose:
       - "8080"
+      - "8081"
+
